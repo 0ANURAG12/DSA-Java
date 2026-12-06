@@ -1,0 +1,73 @@
+/**
+ * Problem: 210. Course Schedule II
+ * Difficulty: Medium
+ * LeetCode Link: https://leetcode.com/problems/course-schedule-ii/
+ *
+ * Approach:
+ * 1. Build Directed Graph & In-Degree Array:
+ *    - Represent the `n` courses as an adjacency list `adj`, where each prerequisite pair
+ *      `[v, u]` adds a directed edge `u -> v` (course `u` must be completed before course `v`)
+ *      and increments `inDegree[v]`.
+ * 2. Initialize BFS Queue (Kahn's Algorithm):
+ *    - Enqueue all courses `i` (`0` to `n - 1`) that have `inDegree[i] == 0` (no prerequisites).
+ * 3. Topological Ordering & Cycle Detection:
+ *    - Repeatedly poll course `u` from the queue, record `ans[i++] = u`, and increment `count`.
+ *    - For each dependent course `v` in `adj.get(u)`, decrement `inDegree[v]`; if `inDegree[v]`
+ *      drops to `0`, enqueue `v`.
+ * 4. Validate Completeness:
+ *    - If `count != n`, a cyclic dependency prevented all courses from being scheduled — return
+ *      an empty array (`new int[]{}`). Otherwise, return `ans`.
+ *
+ * Time Complexity: O(V + E) — where `V = n` (courses) and `E = prerequisites.length`.
+ * Space Complexity: O(V + E) — for storing the adjacency list, `inDegree` array, BFS queue,
+ *                   and output array.
+ */
+
+import java.util.*;
+
+class Solution {
+    public int[] findOrder(int n, int[][] prerequisites) {
+        ArrayList<ArrayList<Integer>> adj = new ArrayList<>();
+
+        for (int i = 0; i < n; i++) {
+            adj.add(new ArrayList<>());
+        }
+
+        int[] inDegree = new int[n];
+        for (int[] p : prerequisites) {
+            int u = p[1];
+            int v = p[0];
+            adj.get(u).add(v);
+            inDegree[v]++;
+        }
+
+        Queue<Integer> q = new LinkedList<>();
+
+        for (int i = 0; i < n; i++) {
+            if (inDegree[i] == 0) {
+                q.offer(i);
+            }
+        }
+
+        int[] ans = new int[n];
+        int i = 0;
+        int count = 0;
+
+        while (!q.isEmpty()) {
+            count++;
+            int u = q.poll();
+            for (int v : adj.get(u)) {
+                inDegree[v]--;
+                if (inDegree[v] == 0) {
+                    q.offer(v);
+                }
+            }
+            ans[i++] = u;
+        }
+
+        if (count != n) {
+            return new int[]{};
+        }
+        return ans;
+    }
+}
