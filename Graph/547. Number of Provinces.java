@@ -11,14 +11,20 @@
  *    - If `!visited[v]` and `adj[u][v] == 1`, recursively visit city `v`.
  * 4. Return `count` as the total number of connected components (provinces).
  *
- * Approach 2 (Adjacency List Conversion + DFS):
+ * Approach 2 (Direct BFS on Adjacency Matrix — Iterative):
+ * 1. For each unvisited city `i`, increment `count` and start a BFS using a `Queue<Integer>`:
+ *    - Enqueue `i` and mark `visited[i] = true`.
+ *    - While the queue is non-empty, poll city `u` and scan row `u` (`v = 0` to `n - 1`):
+ *      - If `!visited[v]` and `adj[u][v] == 1`, mark `visited[v] = true` and enqueue `v`.
+ *
+ * Approach 3 (Adjacency List Conversion + DFS):
  * 1. Convert the `n x n` `isConnected` matrix into an undirected adjacency list `adj`.
  * 2. Run DFS from every unvisited city `i` and increment `count` per connected component.
  *
- * Time Complexity: O(N^2) — every cell of the `N x N` matrix is checked once across all DFS calls.
+ * Time Complexity: O(N^2) — every cell of the `N x N` matrix is checked once across all traversals.
  * Space Complexity:
- * - Approach 1: O(N) — only the `visited` array and recursion stack are needed.
- * - Approach 2: O(N^2) — for storing the adjacency list in a dense graph.
+ * - Approach 1 & 2: O(N) — only the `visited` array and recursion stack / queue are needed.
+ * - Approach 3: O(N^2) — for storing the adjacency list in a dense graph.
  */
 
 import java.util.*;
@@ -54,7 +60,46 @@ class Solution {
 }
 
 // ============================================================================
-// Approach 2: Adjacency List Conversion + DFS (O(N^2) Space)
+// Approach 2: Direct BFS on Adjacency Matrix (O(N) Space)
+// ============================================================================
+class Solution {
+    public int findCircleNum(int[][] adj) {
+        int n = adj.length;
+
+        boolean[] visited = new boolean[n];
+        int count = 0;
+
+        for (int i = 0; i < n; i++) {
+            if (!visited[i]) {
+                bfs(adj, i, visited);
+                count++;
+            }
+        }
+
+        return count;
+    }
+
+    private void bfs(int[][] adj, int i, boolean[] visited) {
+        Queue<Integer> q = new LinkedList<>();
+
+        q.offer(i);
+        visited[i] = true;
+
+        while (!q.isEmpty()) {
+            int u = q.poll();
+
+            for (int v = 0; v < adj.length; v++) {
+                if (!visited[v] && adj[u][v] == 1) {
+                    visited[v] = true;
+                    q.offer(v);
+                }
+            }
+        }
+    }
+}
+
+// ============================================================================
+// Approach 3: Adjacency List Conversion + DFS (O(N^2) Space)
 // ============================================================================
 class Solution {
     public int findCircleNum(int[][] isConnected) {
