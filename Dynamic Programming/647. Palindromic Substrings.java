@@ -3,40 +3,58 @@
 - Difficulty: Medium
 - LeetCode Link: https://leetcode.com/problems/palindromic-substrings/
  *
-- Approach 1: Top-Down Dynamic Programming (Recursion + Memoization) — O(N^2) Time, O(N^2) Space
+- Approach 1: Bottom-Up Dynamic Programming (2D Tabulation) — O(N^2) Time, O(N^2) Space
 - 1. State Definition:
--    - Use a 2D `Boolean[][] t` table where `t[i][j]` caches whether substring `s[i..j]` is a
--      palindrome (`null` = uncomputed, `true` / `false` = cached result).
-- 2. Pairwise Substring Enumeration:
--    - Loop through every start index `i` (`0..n-1`) and end index `j` (`i..n-1`).
--    - Increment `count` whenever `isPal(i, j, s, t)` returns `true`.
-- 3. Recursive Palindrome Check:
--    - Base case: if `i >= j`, return `true` (single character or empty substring).
--    - If `t[i][j] != null`, return the cached value in O(1).
--    - If `s.charAt(i) == s.charAt(j)`, recurse on the inner substring `isPal(i + 1, j - 1)`
--      and store the result in `t[i][j]`; otherwise, cache and return `false`.
+-    - Use a `boolean[][] t` table where `t[i][j]` is `true` if substring `s[i..j]` is a palindrome.
+- 2. Iteration Order:
+-    - Iterate `i` backward (`n - 1` down to `0`) and `j` forward (`i` to `n - 1`) so the inner
+-      subproblem `t[i + 1][j - 1]` is already computed before evaluating `t[i][j]`.
+- 3. Transition:
+-    - Substring `s[i..j]` is a palindrome when `s.charAt(i) == s.charAt(j)` AND either:
+-      - `j - i <= 2` (lengths 1, 2, or 3 only need matching outer characters), OR
+-      - `t[i + 1][j - 1]` is `true` (the inner substring is already a palindrome).
+-    - Mark `t[i][j] = true` and increment `count++`.
  *
-- Time Complexity: O(N^2) — there are O(N^2) `(i, j)` pairs, and each state is evaluated at most once.
-- Space Complexity: O(N^2) — 2D `Boolean[][] t` memoization table plus O(N) recursion stack depth.
+- Time Complexity: O(N^2) — nested loops visit each `(i, j)` pair with `i <= j` once in O(1) time.
+- Space Complexity: O(N^2) — 2D `boolean[][] t` table of size `N x N`.
  *
-- Approach 2: Expand Around Center (Two Pointers) — Optimal O(N^2) Time, O(1) Space
-- 1. Center Enumeration:
--    - Every palindrome mirrors around a center. For each index `i` (`0..n-1`):
--      a) Odd-length palindromes: count the single character `s[i]` (`count++`), then expand
--         outward with `l = i - 1` and `r = i + 1` while `s[l] == s[r]`.
--      b) Even-length palindromes: expand outward from the pair `(i, i + 1)` with `l = i` and
--         `r = i + 1` while `s[l] == s[r]`.
-- 2. Early Stop: As soon as `s.charAt(l) != s.charAt(r)`, break out of the loop since no
--    longer palindrome can share that center.
+- Approach 2: Top-Down Dynamic Programming (Recursion + Memoization) — O(N^2) Time, O(N^2) Space
+- - Use a `Boolean[][] t` memo table and recursively verify `isPal(i + 1, j - 1)` when outer
+-   characters match. Same asymptotic complexity, but uses O(N) recursion stack overhead.
  *
-- Time Complexity: O(N^2) — `2N - 1` centers, each expanding at most O(N) steps.
-- Space Complexity: O(1) — uses only constant integer pointers (`count`, `l`, `r`).
+- Approach 3: Expand Around Center (Two Pointers) — Optimal O(N^2) Time, O(1) Space
+- - Treat each index `i` (odd length) and each gap `(i, i + 1)` (even length) as a palindrome
+-   center, expanding outward while `s.charAt(l) == s.charAt(r)` and incrementing `count`.
+- - Time Complexity: O(N^2)
+- - Space Complexity: O(1)
  */
 
 class Solution {
     // =========================================================================
-    // Approach 1: Top-Down DP (Recursion + Memoization) — O(N^2) Time, O(N^2) Space
+    // Approach 1: Bottom-Up DP (2D Tabulation) — O(N^2) Time, O(N^2) Space
     // =========================================================================
+    public int countSubstrings(String s) {
+        int n = s.length();
+
+        boolean[][] t = new boolean[n][n];
+        int count = 0;
+
+        for (int i = n - 1; i >= 0; i--) {
+            for (int j = i; j < n; j++) {
+                if (s.charAt(i) == s.charAt(j) && (j - i <= 2 || t[i + 1][j - 1])) {
+                    t[i][j] = true;
+                    count++;
+                }
+            }
+        }
+
+        return count;
+    }
+
+    // =========================================================================
+    // Approach 2: Top-Down DP (Recursion + Memoization) — O(N^2) Time, O(N^2) Space
+    // =========================================================================
+    /*
     public int countSubstrings(String s) {
         int n = s.length();
 
@@ -67,9 +85,10 @@ class Solution {
 
         return t[i][j] = false;
     }
+    */
 
     // =========================================================================
-    // Approach 2: Expand Around Center (Two Pointers) — Optimal O(N^2) Time, O(1) Space
+    // Approach 3: Expand Around Center (Two Pointers) — Optimal O(N^2) Time, O(1) Space
     // =========================================================================
     /*
     public int countSubstrings(String s) {
